@@ -167,6 +167,10 @@ A worker should refuse to start unless it is pointed at one named store and its 
 holds only `read:<store> write:<store>`. A worker with a global token can be handed a
 job from any store by a bug or a misconfiguration.
 
+[`examples/job-watcher`](../../examples/job-watcher/README.md) is a reference worker
+built this way: it makes those checks at start-up, and a job can only name one of the
+commands listed in a file on the worker's machine.
+
 ## Setting up the credentials
 
 On the hub:
