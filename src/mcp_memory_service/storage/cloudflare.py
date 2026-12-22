@@ -33,6 +33,8 @@ from ..compat import _sanitize_log_value
 from ..config import CLOUDFLARE_MAX_CONTENT_LENGTH
 from ..models.memory import Memory, MemoryQueryResult
 from .base import MemoryStorage
+from .preconditions import UNSUPPORTED_MESSAGE
+from .preconditions import UNSUPPORTED_MESSAGE
 from .shared import _access_metadata_merge_sql, _search_visible_predicate
 
 logger = logging.getLogger(__name__)
@@ -2019,12 +2021,16 @@ class CloudflareStorage(MemoryStorage):
         updates: Dict[str, Any],
         preserve_timestamps: bool = True,
         store: Optional[str] = None,
+        if_metadata: Optional[Dict[str, Any]] = None,
     ) -> Tuple[bool, str]:
         """Update memory metadata without recreating the entry.
 
         ``store`` confines the UPDATE to that store; a memory in another store
         is reported as not found and left unchanged (#1878).
         """
+        if if_metadata is not None:
+            # Never apply a conditional update unconditionally (#2269).
+            return False, UNSUPPORTED_MESSAGE
         try:
             # Build update SQL
             update_fields = []
